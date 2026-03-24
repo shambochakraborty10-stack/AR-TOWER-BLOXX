@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AR TOWER DROP</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- MediaPipe dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    
+    <!-- Phaser 3 dependency -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+    
+    <!-- React container -->
+    <div id="react-root"></div>
+
+    <div id="container">
+        <!-- Layer 0: Video feed -->
+        <video autoplay playsinline muted id="videoElement"></video>
+        <!-- Layer 1: Game canvas container -->
+        <div id="game-container"></div>
+    </div>
+    
+    <!-- Game logic -->
+    <script src="game.js"></script>
+    
+    <!-- React App logic -->
+    <script type="text/babel" src="ui.jsx"></script>
+</body>
+</html>
