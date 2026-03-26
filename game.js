@@ -92,7 +92,7 @@ window.startGame = () => {
     countdownToStart = 5;
     timeRemaining = 90;
     score = 0;
-    
+
     // Clear old blocks
     if (placedBlocks) {
         placedBlocks.forEach(b => { if (b) b.destroy(); });
@@ -105,7 +105,8 @@ window.startGame = () => {
 
     if (window.scoreText) window.scoreText.setText("SCORE: 0");
     window.gameStarted = false;
-    
+    window.isGameOver = false;
+
     if (window.gameScene) {
         // Reset camera and background positions
         window.gameScene.cameras.main.setScroll(0, 0);
@@ -162,8 +163,9 @@ let timeRemaining = 90;
 let gameTimerEvent;
 let isCountingDown = false;
 let countdownToStart = 5;
-let score = 0;
+window.score = 0;
 let scoreText;
+window.isGameOver = false;
 
 function preload() {
     // Load downscaled block image from the current folder
@@ -279,6 +281,7 @@ function create() {
                 timerText.setStyle({ fill: '#ff0000', fontSize: '48px' });
                 this.matter.world.pause();
                 window.gameStarted = false; // Stop further interaction
+                window.isGameOver = true;
             }
         },
         callbackScope: this,
@@ -325,7 +328,7 @@ function update(time, delta) {
     if (handState.isVisible) {
         targetX = (1 - handState.x) * this.sys.game.config.width;
     }
-    
+
     // 2. Smoothly move the "Base" position towards the Target
     if (craneHook.baseX === undefined) craneHook.baseX = craneHook.x;
     craneHook.baseX = Phaser.Math.Linear(craneHook.baseX, targetX, 0.3); // Smooth movement base
@@ -336,15 +339,15 @@ function update(time, delta) {
     if (window.gameStarted && timeRemaining > 0) {
         if (timeRemaining <= 20) {
             // Intense wind - faster oscillation and wider sway
-            windOffsetX = Math.sin(time / 400) * 85; 
+            windOffsetX = Math.sin(time / 400) * 85;
             windAngle = Math.sin(time / 400) * 0.18;
-            
+
             if (this.windAlertText) {
                 this.windAlertText.setText("⚠️ STORM INCOMING! ⚠️");
                 this.windAlertText.setVisible(true);
                 this.windAlertText.setScale(1 + Math.sin(time / 200) * 0.1); // Pulse size
                 window.isStorming = true;
-                
+
                 // Pulsing red/yellow timer
                 if (Math.floor(time / 250) % 2 === 0) {
                     timerText.setStyle({ fill: '#ff0000' });
@@ -450,13 +453,12 @@ function checkScoreForBlock(block, scene) {
     if (blockBelow) {
         // "make sure the if the blocks are alligned or not aligned by a little bit"
         // "still the lower block in the screen should not move and stand as a piller"
-        if (diffXBelow < 48) {
-            // 48 allows significant overhang but still technically supported
+        if (diffXBelow < 12) { // 85% alignment threshold (12px offset from 80px block)
             blockBelow.setStatic(true);
             blockBelow.setAngle(0); // straighten the lower block slightly if it was tipping
             blockBelow.setVelocity(0, 0);
             blockBelow.setAngularVelocity(0);
-            
+
             // Only if aligned with a block below do we score
             properAlignmentForScore = true;
         }
@@ -470,12 +472,12 @@ function checkScoreForBlock(block, scene) {
     }
 
     if (properAlignmentForScore && blockBelow) {
-        score++;
-        if (scoreText) scoreText.setText("SCORE: " + score);
+        window.score++;
+        if (scoreText) scoreText.setText("SCORE: " + window.score);
         showFloatingScore(block.x, block.y - 50, scene);
 
         // Infinite tower camera pan: trigger on every 4 aligned blocks
-        if (score % 4 === 0) {
+        if (window.score % 4 === 0) {
             let targetScrollY = scene.cameras.main.scrollY - 320; // 80px per block * 4
             scene.tweens.add({
                 targets: scene.cameras.main,
@@ -494,9 +496,9 @@ function checkScoreForBlock(block, scene) {
         }
 
 
-        // Stabilize perfectly aligned blocks to reduce tower movementdont 
+        // Stabilize perfectly aligned blocks to reduce tower movement
         // Only set X to align geometrically perfectly without clipping their Y !
-        if (diffXBelow < 25) {
+        if (diffXBelow < 15) {
             block.setX(blockBelow.x);
         }
         block.setAngle(0);

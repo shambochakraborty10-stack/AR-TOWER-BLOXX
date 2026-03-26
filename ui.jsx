@@ -160,10 +160,44 @@ const StormEffect = () => {
     );
 };
 
+const GameOverPanel = ({ onRetry }) => {
+    return (
+        <div className="game-over-overlay">
+            <div className="game-over-panel">
+                <div className="game-over-bar"></div>
+                <div className="space-background"></div>
+                <ShootingStars count={3} />
+                <h2 className="game-over-title">GAME OVER</h2>
+                <p className="game-over-score">FINAL SCORE: {window.score || 0}</p>
+                <div className="space-decoration">
+                    <div className="planet"></div>
+                    <div className="stars-layer"></div>
+                </div>
+                <button className="retry-btn" onClick={onRetry}>
+                    <span className="retry-text">RETRY GAME</span>
+                    <div className="btn-glow"></div>
+                </button>
+            </div>
+        </div>
+    );
+};
 // --- App ---
 function App() {
     const [isCameraReady, setIsCameraReady] = useState(window.cameraReady || false);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isGameOver, setIsGameOver] = useState(false);
+
+    useEffect(() => {
+        const checkGameOver = () => {
+            if (window.isGameOver && !isGameOver) {
+                setIsGameOver(true);
+            } else if (!window.isGameOver && isGameOver) {
+                setIsGameOver(false);
+            }
+        };
+        const interval = setInterval(checkGameOver, 500);
+        return () => clearInterval(interval);
+    }, [isGameOver]);
 
     useEffect(() => {
         const handleCameraReady = () => setIsCameraReady(true);
@@ -181,6 +215,7 @@ function App() {
             <React.Fragment>
                 <TowerCrane />
                 <StormEffect />
+                {isGameOver && <GameOverPanel onRetry={handleStart} />}
             </React.Fragment>
         );
     }
